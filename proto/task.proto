@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package task;
+
+// === Models ===
+
+enum TaskStatus {
+    UNKNOWN = 0;
+    PENDING = 1;
+    IN_PROGRESS = 2;
+    DONE = 3;
+}
+
+message Task {
+  string id = 1;
+  string title = 2;
+  string description = 3;
+  TaskStatus status = 4;
+  string assignee = 5;
+}
+
+message CreateTaskRequest {
+  string title = 1;
+  string description = 2;
+  string assignee = 3;
+}
+
+message GetTaskRequest {
+  string id = 1;
+}
+
+message DeleteTaskRequest {
+  string id = 1;
+}
+
+message DeleteTaskResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message WatchTasksRequest {
+  string assignee = 1; // фильтр по исполнителю (пустой = все)
+}
+
+message BulkCreateResponse {
+  int32 created_count = 1;
+  repeated string task_ids = 2;
+}
+
+message ChatMessage {
+  string task_id = 1;
+  string user = 2;
+  string text = 3;
+}
+
+// ===== Сервис =====
+
+service TaskService {
+  // Unary
+  rpc CreateTask (CreateTaskRequest) returns (Task);
+  rpc GetTask    (GetTaskRequest)    returns (Task);
+  rpc DeleteTask (DeleteTaskRequest) returns (DeleteTaskResponse);
+
+  // Server streaming — сервер шлёт поток новых задач
+  rpc WatchTasks (WatchTasksRequest) returns (stream Task);
+
+  // Client streaming — клиент шлёт пачку задач
+  rpc BulkCreateTasks (stream CreateTaskRequest) returns (BulkCreateResponse);
+
+  // Bidirectional streaming — чат к задаче
+  rpc TaskChat (stream ChatMessage) returns (stream ChatMessage);
+}

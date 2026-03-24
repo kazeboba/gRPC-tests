@@ -1,0 +1,1 @@
+python -m server.task_server
